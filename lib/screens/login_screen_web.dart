@@ -115,6 +115,10 @@ class _LoginScreenWebState extends State<LoginScreenWeb> {
   @override
   void initState() {
     super.initState();
+    // Vindo do site com ?cadastro=1 (botão "Teste grátis"): já abre o cadastro
+    if (Uri.base.queryParameters['cadastro'] == '1') {
+      _mode = AuthMode.register;
+    }
     _senhaRegCtrl.addListener(() {
       final text = _senhaRegCtrl.text;
       setState(() {

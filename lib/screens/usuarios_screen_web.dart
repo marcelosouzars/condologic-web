@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import '../services/http_auth.dart' as http; // envia o token de login junto
 import '../services/api_service_web.dart'; 
 
 class UsuariosScreenWeb extends StatefulWidget {

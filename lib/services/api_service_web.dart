@@ -1,6 +1,6 @@
 // ==========================================>>> api_service_web.dart
 import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'http_auth.dart' as http; // envia o token de login junto
 import 'package:shared_preferences/shared_preferences.dart'; 
 
 class ApiServiceWeb {
@@ -26,6 +26,7 @@ class ApiServiceWeb {
   Future<void> limparSessao() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('usuarioLogado');
+    await http.salvarToken(null);
   }
 
   // --- LOGIN ---
@@ -42,6 +43,7 @@ class ApiServiceWeb {
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
+        await http.salvarToken(data['token']);
         await salvarSessao(data); 
         return data;
       } else {
@@ -309,5 +311,39 @@ class ApiServiceWeb {
     final response = await http.post(Uri.parse('$baseUrl/importacao/historico'), headers: {'Content-Type': 'application/json'}, body: jsonEncode({'tenant_id': tenantId, 'dados': dados}));
     if (response.statusCode == 200 || response.statusCode == 201) return jsonDecode(response.body);
     throw Exception(jsonDecode(response.body)['error'] ?? 'Erro na importação.');
+  }
+
+  // ==========================================
+  // MÓDULOS DO CONDOMÍNIO (LIGA / DESLIGA)
+  // ==========================================
+  Future<List<dynamic>> getModulos(int tenantId) async {
+    final response = await http.get(Uri.parse('$baseUrl/modulos?tenant_id=$tenantId'));
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception(jsonDecode(response.body)['error'] ?? 'Erro ao carregar módulos.');
+  }
+
+  Future<String> getModoIA(int tenantId) async {
+    final response = await http.get(Uri.parse('$baseUrl/modulos/config-ia?tenant_id=$tenantId'));
+    if (response.statusCode == 200) return (jsonDecode(response.body)['modo_ia'] ?? 'dupla').toString();
+    throw Exception(jsonDecode(response.body)['error'] ?? 'Erro ao carregar configuração da IA.');
+  }
+
+  Future<void> alterarModoIA(int tenantId, String modo) async {
+    final response = await http.put(
+      Uri.parse('$baseUrl/modulos/config-ia'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'tenant_id': tenantId, 'modo_ia': modo}),
+    );
+    if (response.statusCode != 200) throw Exception(jsonDecode(response.body)['error'] ?? 'Erro ao salvar configuração da IA.');
+  }
+
+  Future<List<dynamic>> alterarModulo(int tenantId, String modulo, bool ativo) async {
+    final response = await http.put(
+      Uri.parse('$baseUrl/modulos'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'tenant_id': tenantId, 'modulo': modulo, 'ativo': ativo}),
+    );
+    if (response.statusCode == 200) return jsonDecode(response.body);
+    throw Exception(jsonDecode(response.body)['error'] ?? 'Erro ao alterar módulo.');
   }
 }

@@ -12,6 +12,7 @@ import 'leituras_screen_web.dart';
 import 'relatorios_screen_web.dart';
 import 'exportacao_screen_web.dart';
 import 'importacao_screen_web.dart'; 
+import 'modulos_screen_web.dart';
 import 'login_screen_web.dart';
 import '../services/api_service_web.dart';
 
@@ -46,6 +47,15 @@ class _MainWebScreenState extends State<MainWebScreen> {
     final api = ApiServiceWeb();
     final userSessao = await api.recuperarSessao();
     
+    // Sessão antiga (sem token de segurança): obriga a entrar de novo
+    if (userSessao != null && (userSessao['token'] == null || userSessao['token'].toString().isEmpty)) {
+      await api.limparSessao();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const LoginScreenWeb()));
+      });
+      return;
+    }
+
     if (userSessao != null) {
       _usuarioLogado = userSessao;
       
@@ -262,6 +272,11 @@ class _MainWebScreenState extends State<MainWebScreen> {
       const NavigationRailDestination(icon: Icon(Icons.download_outlined), selectedIcon: Icon(Icons.download), label: Text('Exportar')),
       const NavigationRailDestination(icon: Icon(Icons.upload_file_outlined), selectedIcon: Icon(Icons.upload_file), label: Text('Importar')),
     ]);
+
+    // Módulos: só MASTER e SÍNDICO ligam/desligam
+    if (isMaster || isAdmin) {
+      menuItens.add(const NavigationRailDestination(icon: Icon(Icons.extension_outlined), selectedIcon: Icon(Icons.extension), label: Text('Módulos')));
+    }
     
     int indiceDaTelaDeLeituras = (isMaster || isAdmin) ? 4 : 3;
 
@@ -300,6 +315,16 @@ class _MainWebScreenState extends State<MainWebScreen> {
       ), 
       ImportacaoScreenWeb(key: ValueKey('imp_$tenantIdAtual')),
     ]);
+
+    if (isMaster || isAdmin) {
+      telas.add(_condominioSelecionado != null
+          ? ModulosScreenWeb(
+              key: ValueKey('modulos_$tenantIdAtual'),
+              tenantId: tenantIdAtual,
+              nomeCondominio: _condominioSelecionado!['nome']?.toString() ?? '',
+            )
+          : const Center(child: Text("Selecione um condomínio.")));
+    }
     
     return Scaffold(
       backgroundColor: Colors.blue[50],

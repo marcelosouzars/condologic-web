@@ -8,7 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:excel/excel.dart' hide Border, BorderStyle, TextSpan;
 import 'package:csv/csv.dart';
 import 'package:universal_html/html.dart' as html;
-import 'package:http/http.dart' as http; // <--- PACOTE HTTP ADICIONADO AQUI
+import '../services/http_auth.dart' as http; // envia o token de login junto // <--- PACOTE HTTP ADICIONADO AQUI
 import '../services/api_service_web.dart';
 
 class ImportacaoScreenWeb extends StatefulWidget {
