@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:http/http.dart' as http;
+import '../services/http_auth.dart' as http; // envia o token de login junto
 import 'package:url_launcher/url_launcher.dart';
 import '../services/api_service_web.dart';
 import 'main_web_screen.dart';
@@ -68,11 +68,8 @@ class _CheckoutScreenWebState extends State<CheckoutScreenWeb> {
   Future<void> _verificarPagamentoEVoltar() async {
     setState(() => _isLoading = true);
     try {
-       // A gente faz um relogin fantasma para puxar os dados atualizados do banco
-       final userAtualizado = await ApiServiceWeb().login(widget.usuarioLogado['cpf'], "SENHA_AQUI_OU_FORCA_ATUALIZAR");
-       // Na vida real, o ideal seria o backend ter uma rota /auth/me que só pega os dados atualizados
-       
-       // Para fins práticos de teste, vamos forçar a re-entrada, pois o Webhook já mudou o status no banco
+       // Busca no backend os dados atualizados (status e nova data do trial depois do pagamento)
+       await ApiServiceWeb().atualizarSessao();
        if (mounted) Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainWebScreen()));
     } catch(e) {
        setState(() => _isLoading = false);

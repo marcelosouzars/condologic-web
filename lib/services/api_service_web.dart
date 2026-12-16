@@ -23,6 +23,20 @@ class ApiServiceWeb {
     return null;
   }
 
+  // Busca os dados atualizados do usuário logado (ex.: depois de pagar) e regrava a sessão
+  Future<Map<String, dynamic>?> atualizarSessao() async {
+    final response = await http.get(Uri.parse('$baseUrl/auth/me'));
+    if (response.statusCode != 200) {
+      throw Exception(jsonDecode(response.body)['error'] ?? 'Erro ao atualizar dados do usuário.');
+    }
+    final dadosNovos = Map<String, dynamic>.from(jsonDecode(response.body));
+    final sessao = await recuperarSessao() ?? {};
+    dadosNovos.remove('tenant_id'); // mantém o condomínio que está selecionado na tela
+    sessao.addAll(dadosNovos); // mantém o token
+    await salvarSessao(sessao);
+    return sessao;
+  }
+
   Future<void> limparSessao() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('usuarioLogado');
